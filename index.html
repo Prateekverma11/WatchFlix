@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>WatchFlix</title>
+<style>
+  :root{
+    --accent:#e50914;
+    --bg:#2a0000;
+    --panel:#1a0000;
+    --muted:#9b9b9b;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--bg);color:#fff;font-family:system-ui,-apple-system,Segoe UI,Roboto;min-height:100vh}
+  header{background:#141414;padding:18px 28px;border-bottom:1px solid rgba(255,255,255,.04);display:flex;align-items:center;justify-content:space-between}
+  .logo{color:#e50914;font-weight:900;font-size:28px;letter-spacing:2px;text-transform:uppercase;font-family:'Arial Black',sans-serif}
+  .search-wrapper{position:relative;flex:1;max-width:400px}
+  .search{background:#1f1f1f;border:2px solid rgba(255,255,255,.06);padding:10px 14px 10px 40px;border-radius:999px;color:#ddd;width:100%;transition:border-color .2s,box-shadow .2s}
+  .search:focus{outline:none;border-color:var(--accent);box-shadow:0 0 12px rgba(229,9,20,.25)}
+  .search-icon{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:#999;pointer-events:none}
+
+  .header-icons{display:flex;gap:16px;align-items:center}
+  .icon-btn{position:relative;width:40px;height:40px;border-radius:50%;background:transparent;border:none;color:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:background .2s}
+  .icon-btn:hover{background:rgba(255,255,255,.1);color:#e50914}
+  .notification-dot{position:absolute;top:6px;right:6px;width:8px;height:8px;background:#e50914;border-radius:50%;border:2px solid #141414}
+
+  .container{max-width:1180px;margin:28px auto;padding:0 20px}
+  .hero{background:linear-gradient(135deg,#1a1a1a,#0f0f10);padding:60px 40px;border-radius:12px;border:1px solid rgba(255,255,255,.03);margin-bottom:40px;position:relative;overflow:hidden}
+  .hero::before{content:'';position:absolute;top:0;left:0;right:0;bottom:0;background:radial-gradient(circle at 20% 50%,rgba(229,9,20,.1) 0%,transparent 50%),radial-gradient(circle at 80% 20%,rgba(255,255,255,.05) 0%,transparent 50%);pointer-events:none}
+  .smoke-container{position:absolute;top:0;left:0;width:100%;height:100%;overflow:hidden;pointer-events:none;z-index:1}
+  .smoke{position:absolute;width:500%;height:150%;background:radial-gradient(ellipse at center, rgba(255,255,255,0.6) 0%, rgba(255,255,255,0) 60%);animation:smoke-drift 6s linear infinite;opacity:1;top:-25%;left:-200%}
+  @keyframes smoke-drift{0%{transform:translateX(0%) scale(1.2)}100%{transform:translateX(80%) scale(1.2)}}
+  h1.brand{color:var(--accent);font-size:48px;margin-bottom:16px;font-weight:900;letter-spacing:3px;text-transform:uppercase;position:relative;z-index:2;text-align:center}
+  p.lead{color:#cfcfcf;max-width:600px;font-size:18px;line-height:1.6;position:relative;z-index:2;text-align:center;margin:0 auto}
+  .hero-watches{position:absolute;top:0;left:0;right:0;bottom:0;z-index:1}
+  .hero-watch{position:absolute;width:120px;height:120px;object-fit:cover;border-radius:50%;border:3px solid rgba(229,9,20,.3);box-shadow:0 8px 24px rgba(0,0,0,.4)}
+  .hero-watch-left{top:20%;left:10%;transform:rotate(-15deg)}
+  .hero-watch-right{top:20%;right:10%;transform:rotate(15deg)}
+
+  .section{margin-bottom:36px}
+  .section h3{margin:6px 0 16px;font-size:18px;color:#fff}
+
+  .watch-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:24px}
+  .watch-card{background:var(--panel);border-radius:16px;padding:16px;border:1px solid rgba(255,255,255,.03);cursor:pointer;transition:all .3s ease;position:relative;overflow:hidden}
+  .watch-card::before{content:'';position:absolute;top:0;left:0;right:0;bottom:0;background:linear-gradient(135deg,transparent,rgba(229,9,20,.05));opacity:0;transition:opacity .3s}
+  .watch-card:hover{transform:translateY(-8px) scale(1.02);box-shadow:0 20px 40px rgba(0,0,0,.5);border-color:rgba(229,9,20,.3)}
+  .watch-card:hover::before{opacity:1}
+  .watch-image{width:100%;height:200px;background:#0e0e0e;border-radius:12px;object-fit:cover;display:block;margin-bottom:12px}
+  .watch-title{font-weight:700;font-size:16px;margin-bottom:8px;color:#fff}
+  .watch-price{color:var(--accent);font-weight:900;font-size:18px}
+
+  .modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.78);display:none;align-items:center;justify-content:center;z-index:1200;padding:24px;opacity:0;transition:opacity .22s}
+  .modal-overlay.active{display:flex;opacity:1}
+
+  .modal{
+    width:500px;
+    max-height:86vh;
+    background:#111;
+    border-radius:14px;
+    border:3px solid var(--accent);
+    overflow:hidden;
+    box-shadow:0 30px 80px rgba(0,0,0,.75);
+    transform:translateY(20px) scale(.95);
+    opacity:0;
+    transition:transform .3s,opacity .3s;
+  }
+  .modal-overlay.active .modal{transform:none;opacity:1}
+
+  .close-btn{
+    position:absolute;top:12px;right:12px;width:34px;height:34px;border-radius:50%;
+    display:grid;place-items:center;background:transparent;border:2px solid rgba(229,9,20,.9);
+    color:var(--accent);cursor:pointer;font-weight:800;font-size:16px;
+    transition:transform .18s,background .12s;
+  }
+  .close-btn:hover{transform:rotate(90deg) scale(1.04);background:rgba(229,9,20,.06)}
+
+  .modal-body{padding:24px 28px}
+  .brand{color:var(--accent);font-size:12px;font-weight:800;text-transform:uppercase;opacity:.95;margin-bottom:8px}
+  .title-row{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+  .modal-title{font-size:20px;font-weight:800;color:#fff}
+  .modal-price{color:var(--accent);font-weight:900;font-size:18px}
+
+  .modal-desc{color:#bfbfbf;font-size:13px;line-height:1.5;margin:12px 0 18px}
+
+  .specs-title{font-size:12px;color:#fff;font-weight:800;letter-spacing:1px;margin-bottom:10px}
+  .specs{background:transparent;border-radius:6px;padding-bottom:6px;margin-bottom:16px}
+  .spec-row{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid rgba(255,255,255,.03);font-size:13px;color:var(--muted)}
+  .spec-row:last-child{border-bottom:none}
+  .spec-row .value{color:#fff;font-weight:700}
+
+  .actions{display:flex;flex-direction:column;gap:10px}
+  .btn{
+    display:inline-flex;align-items:center;justify-content:center;gap:10px;border-radius:8px;padding:12px 14px;font-weight:800;font-size:14px;cursor:pointer;border:none;width:100%
+  }
+  .btn-primary{background:var(--accent);color:#fff;box-shadow:0 8px 20px rgba(229,9,20,.12)}
+  .btn-secondary{background:transparent;color:var(--accent);border:2px solid rgba(229,9,20,.2)}
+
+
+  @media (max-width:480px){ .modal{width:92%} .modal-image{height:160px} }
+</style>
+</head>
+<body>
+  <header>
+    <div class="logo">WATCHFLIX</div>
+    <div class="search-wrapper">
+      <input class="search" placeholder="Search watches..." />
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="search-icon">
+        <circle cx="11" cy="11" r="8"></circle>
+        <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+      </svg>
+    </div>
+    <div class="header-icons">
+      <div class="icon-btn">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+          <circle cx="12" cy="7" r="4"></circle>
+        </svg>
+      </div>
+      <div class="icon-btn">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M9 2L3 9v11a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V9l-6-7z"></path>
+          <line x1="3" y1="9" x2="21" y2="9"></line>
+          <path d="M16 11v4a4 4 0 0 1-8 0v-4"></path>
+        </svg>
+        <div class="notification-dot"></div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="hero">
+      <div class="smoke-container">
+        <div class="smoke"></div>
+      </div>
+      <div class="hero-watches">
+        <img src="https://mir-s3-cdn-cf.behance.net/projects/404/8b8fab172829755.Y3JvcCwxMzgwLDEwODAsOTIsMA.jpg" alt="Watch" class="hero-watch hero-watch-left">
+        <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcS0n56qmxNDp8Hi3gFKcUFebIg2ZfghSewKow&s" alt="Watch" class="hero-watch hero-watch-right">
+      </div>
+      <h1 class="brand">𝕎𝕒𝕥𝕔𝕙𝔽𝕝𝕚𝕩</h1>
+      <p class="lead">Discover a refined collection of premium watches, thoughtfully selected to match your taste — whether you seek elegance, performance, or timeless design.</p>
+    </div>
+
+    <section class="section">
+      <h3>Titan</h3>
+      <div class="watch-grid">
+        <div class="watch-card" onclick="openModal('Edge Chronograph','₹12,999','https://images.unsplash.com/photo-1523170335684-f42b3ec2ffd1?w=900&h=600&fit=crop','Premium chronograph with clean design. Titanium case, sapphire crystal, precise engineering.',{Movement:'Quartz Chronograph','Case Diameter':'42mm','Water Resistance':'100m','Band':'Leather'})">
+          <img class="watch-image" src="https://www.titan.co.in/dw/image/v2/BKDD_PRD/on/demandware.static/-/Sites-titan-master-catalog/default/dw3298f99b/images/Titan/Catalog/1830KL02_1.jpg?sw=360&sh=360" alt="">
+          <div class="watch-title">Edge Chronograph</div>
+          <div class="watch-price">₹12,999</div>
+        </div>
+
+        <div class="watch-card" onclick="openModal('Heritage Black','₹8,999','https://images.unsplash.com/photo-1495886657750-b2279755fdf0?w=900&h=600&fit=crop','Classic black dial with elegant design. Stainless steel construction.',{Movement:'Quartz','Case Material':'Stainless Steel','Water Resistance':'50m','Band':'Metal'})">
+          <img class="watch-image" src="https://rameshwatch.com/cdn/shop/files/1805KM03_1.webp?v=1741079235" alt="">
+          <div class="watch-title">Heritage Black</div>
+          <div class="watch-price">₹8,999</div>
+        </div>
+
+        <div class="watch-card" onclick="openModal('Sports Pro Diver','₹15,499','https://images.unsplash.com/photo-1612528443702-f6741f271a1f?w=900&h=600&fit=crop','Professional diving watch with 300m water resistance.',{Movement:'Automatic','Case Material':'Titanium','Water Resistance':'300m','Band':'Rubber'})">
+          <img class="watch-image" src="https://www.titan.co.in/dw/image/v2/BKDD_PRD/on/demandware.static/-/Sites-titan-master-catalog/default/dw5570d771/images/Titan/Catalog/1805KL02_1.jpg?sw=360&sh=360" alt="">
+          <div class="watch-title">Sports Pro Diver</div>
+          <div class="watch-price">₹15,499</div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Modal -->
+  <div id="modalOverlay" class="modal-overlay" onclick="closeModal(event)">
+    <div class="modal" role="dialog" aria-modal="true" onclick="event.stopPropagation()">
+      <button class="close-btn" aria-label="Close" onclick="closeModal()">✕</button>
+
+      <div class="modal-body">
+        <div class="brand" id="modalBrand">Titan</div>
+
+        <div class="title-row">
+          <div class="modal-title" id="modalTitle">Title</div>
+          <div class="modal-price" id="modalPrice">₹0</div>
+        </div>
+
+        <p class="modal-desc" id="modalDescription">Description</p>
+
+        <div class="specs">
+          <div class="specs-title">KEY SPECIFICATIONS</div>
+          <div id="modalSpecs"></div>
+        </div>
+
+        <div class="actions">
+          <button class="btn btn-primary" onclick="addToCart()">🛒 Add to Cart</button>
+          <button class="btn btn-secondary" onclick="details()">Details</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+<script>
+  function openModal(title, price, image, description, specs){
+    document.getElementById('modalTitle').textContent = title;
+    document.getElementById('modalPrice').textContent = price;
+    document.getElementById('modalDescription').textContent = description;
+
+    const specsEl = document.getElementById('modalSpecs');
+    specsEl.innerHTML = Object.entries(specs).map(([k,v])=>
+      `<div class="spec-row"><div class="label">${k}</div><div class="value">${v}</div></div>`
+    ).join('');
+
+    document.getElementById('modalOverlay').classList.add('active');
+    document.body.style.overflow = 'hidden';
+  }
+
+  function closeModal(e){
+    if(e && e.target && e.target.id !== 'modalOverlay' && !e.target.classList.contains('close-btn')) return;
+    document.getElementById('modalOverlay').classList.remove('active');
+    document.body.style.overflow = '';
+  }
+
+  document.addEventListener('keydown', (ev)=>{
+    if(ev.key === 'Escape') closeModal();
+  });
+
+  function addToCart(){ alert('Added to cart') }
+  function details(){ alert('Open details (placeholder)') }
+</script>
+</body>
+</html>
