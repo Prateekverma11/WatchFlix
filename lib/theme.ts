@@ -1,6 +1,6 @@
 export const theme = {
   colors: {
-    primary: '#E50914',
+    primary: '#ffffff',
     background: '#0F0F10',
     backgroundLight: '#161616',
     card: '#151515',
